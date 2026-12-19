@@ -55,4 +55,21 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('displays GeoTounes-style footer with Moalla0 credit and GitHub badge',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: SettingsScreen(prefsFuture: SharedPreferences.getInstance()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Darna by Moalla0'), 200);
+    expect(find.text('Darna by Moalla0'), findsOneWidget);
+    expect(find.text('GitHub'), findsOneWidget);
+    expect(find.byIcon(Icons.north_east_rounded), findsOneWidget);
+    expect(find.text('v1.0.0'), findsOneWidget);
+  });
 }

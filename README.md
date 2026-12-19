@@ -410,6 +410,10 @@ provisioned securely.
 
 ---
 
+**Darna by Moalla0** · [GitHub ↗](https://github.com/Moalla00000/darna)
+
+---
+
 ## Contributing
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the short
