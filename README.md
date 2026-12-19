@@ -1,6 +1,6 @@
 # Darna
 
-![Flutter CI](https://github.com/Moalla00000/darna/actions/workflows/flutter-ci.yml/badge.svg)
+![Flutter CI](https://github.com/Moalla0g/darna/actions/workflows/flutter-ci.yml/badge.svg)
 
 **Darna** is a self-hosted smart door lock. An ESP32 board drives a servo that
 unlocks your door, and a Flutter Android app lets you open it from your phone
@@ -120,7 +120,7 @@ flutter doctor
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Moalla00000/darna.git
+git clone https://github.com/Moalla0g/darna.git
 cd darna
 ```
 
@@ -410,7 +410,7 @@ provisioned securely.
 
 ---
 
-**Darna by Moalla0** · [GitHub ↗](https://github.com/Moalla00000/darna)
+**Darna by Moalla0** · [GitHub ↗](https://github.com/Moalla0g/darna)
 
 ---
 

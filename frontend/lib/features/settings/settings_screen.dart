@@ -262,7 +262,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             child: InkWell(
                               onTap: () async {
                                 const repoUrl =
-                                    'https://github.com/Moalla00000/darna';
+                                    'https://github.com/Moalla0g/darna';
                                 await Clipboard.setData(
                                   const ClipboardData(text: repoUrl),
                                 );
