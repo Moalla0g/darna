@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:darna/core/l10n.dart';
 import 'package:darna/services/token_storage.dart';
 import 'package:darna/features/home/home_screen.dart';
 import 'package:darna/features/setup/setup_screen.dart';
@@ -71,9 +72,9 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Widget _buildTitle() {
-    return const Text(
-      'Darna',
-      style: TextStyle(
+    return Text(
+      L10n.of(context).appName,
+      style: const TextStyle(
         color: Colors.white,
         fontWeight: FontWeight.bold,
         fontSize: 32,
@@ -83,9 +84,13 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Widget _buildSubtitle() {
-    return const Text(
-      'Smart Door Control',
-      style: TextStyle(color: Colors.white70, fontSize: 16, letterSpacing: 0.5),
+    return Text(
+      L10n.of(context).splashSubtitle,
+      style: const TextStyle(
+        color: Colors.white70,
+        fontSize: 16,
+        letterSpacing: 0.5,
+      ),
     );
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:darna/core/l10n.dart';
 import 'package:darna/core/theme.dart';
 import 'package:darna/features/settings/settings_screen.dart';
 import 'package:darna/services/session_auth_service.dart';
@@ -12,8 +13,13 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({'isDarkMode': false});
+    localeNotifier.value = AppLocale.en;
     sessionAuth = SessionAuthService();
     sessionAuth.resetSession();
+  });
+
+  tearDown(() {
+    localeNotifier.value = AppLocale.en;
   });
 
   testWidgets('displays Session Locked when unauthenticated',
@@ -71,5 +77,40 @@ void main() {
     expect(find.text('GitHub'), findsOneWidget);
     expect(find.byIcon(Icons.north_east_rounded), findsOneWidget);
     expect(find.text('v1.0.0'), findsOneWidget);
+  });
+
+  testWidgets('switches language between English, French, and Arabic',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: SettingsScreen(prefsFuture: SharedPreferences.getInstance()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+
+    // Switch to French
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Français').last);
+    await tester.pumpAndSettle();
+
+    expect(localeNotifier.value, AppLocale.fr);
+    expect(find.text('Paramètres'), findsOneWidget);
+    expect(find.text('Langue'), findsOneWidget);
+
+    // Switch to Arabic
+    await tester.tap(find.text('Français'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('العربية').last);
+    await tester.pumpAndSettle();
+
+    expect(localeNotifier.value, AppLocale.ar);
+    expect(localeNotifier.value.isRtl, isTrue);
+    expect(find.text('الإعدادات'), findsOneWidget);
+    expect(find.text('اللغة'), findsOneWidget);
   });
 }

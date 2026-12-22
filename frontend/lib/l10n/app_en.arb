@@ -1,0 +1,188 @@
+{
+  "@@locale": "en",
+  "appName": "Darna",
+  "splashSubtitle": "Smart Door Control",
+
+  "frontDoor": "Front Door",
+  "tapToUnlock": "Tap the button below to unlock",
+  "openDoor": "Open Door",
+  "notRegistered": "Not registered",
+  "tokenAuthenticated": "Token-authenticated",
+  "noDeviceToken": "No device token registered. Register this phone first.",
+  "pinConfigErrorEnv": "PIN configuration error: DOOR_PIN is missing or invalid in .env.",
+
+  "statusReady": "System Ready",
+  "statusOpening": "Opening Door...",
+  "statusOpened": "Door Opened",
+  "statusError": "Failed to Open",
+
+  "enterPinTitle": "Enter your PIN",
+  "enterPinSubtitle": "Enter your 4-digit PIN to unlock Darna",
+  "pinConfigErrorDisabled": "PIN configuration error. Unlocking disabled.",
+  "pinIncorrect": "Incorrect PIN. Please try again.",
+  "pinAttemptsLeft": "{count, plural, =1{Incorrect PIN. 1 attempt left.} other{Incorrect PIN. {count} attempts left.}}",
+  "@pinAttemptsLeft": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "pinTooManyAttempts": "Too many attempts. Try again in {seconds}s.",
+  "@pinTooManyAttempts": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+
+  "settings": "Settings",
+  "general": "General",
+  "darkMode": "Dark Mode",
+  "darkModeSubtitle": "Toggle application theme",
+  "language": "Language",
+  "languageSubtitle": "Choose application language",
+  "security": "Security",
+  "lockSession": "Lock Session",
+  "sessionLocked": "Session Locked",
+  "lockSessionSubtitle": "Require PIN on next door unlock",
+  "sessionLockedSubtitle": "PIN will be required on next unlock",
+  "sessionLockedSnack": "Session locked. PIN required on next unlock.",
+  "deviceManagement": "Device Management",
+  "authorizedDevices": "Authorized Devices",
+  "authorizedDevicesSubtitle": "Register, name, and revoke phones",
+  "footerCredit": "Darna by Moalla0",
+  "github": "GitHub",
+  "githubLinkCopied": "GitHub link copied: {url}",
+  "@githubLinkCopied": {
+    "placeholders": {
+      "url": { "type": "String" }
+    }
+  },
+
+  "initialSetup": "Initial Setup",
+  "darnaSetup": "Darna Setup",
+  "setupInstructions": "Enter the setup token shown on the ESP32 Serial Monitor and give this phone a name.",
+  "setupTokenLabel": "Setup token",
+  "setupTokenHint": "Paste the 64-character token from Serial",
+  "deviceNameSetupLabel": "Device name (e.g. Moalla0's Phone)",
+  "registerDevice": "Register this device",
+  "setupFooterNote": "This is one-time setup. After this, use the app normally.",
+  "saveTokenError": "Could not save the device token securely. Please try again.",
+  "invalidTokenOrConnection": "Invalid token or unable to connect to Darna.",
+
+  "addDevice": "Add device",
+  "addDeviceTitle": "Add Device",
+  "add": "Add",
+  "retry": "Retry",
+  "cancel": "Cancel",
+  "revoke": "Revoke",
+  "done": "Done",
+  "copy": "Copy",
+  "quickCopy": "Quick Copy",
+  "share": "Share",
+  "tokenCopied": "Token copied",
+  "refreshList": "Refresh list",
+  "authorizeNewPhone": "Authorize a New Phone",
+  "authorizeNewPhoneSubtitle": "Generate a secure pairing token for a family member.",
+  "registeredDevices": "Registered Devices",
+  "deviceCount": "{count, plural, =0{0 devices} =1{1 device} other{{count} devices}}",
+  "@deviceCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "noDevicesFound": "No authorized devices found",
+  "noDevicesHint": "Tap \"Add device\" above to grant access to another phone.",
+  "unnamedDevice": "Unnamed Device",
+  "active": "Active",
+  "adminBadge": "Admin",
+  "authorizedToOpenDoor": "Authorized to open door",
+  "adminCannotBeRemoved": "Primary admin device cannot be removed",
+  "revoked": "Revoked",
+  "revokeDialogTitle": "Revoke Device Access?",
+  "revokeDialogBody": "Are you sure you want to revoke access for \"{name}\"?\n\nThis device will immediately lose access to open the door with Darna.",
+  "@revokeDialogBody": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "revokingAccess": "Revoking access for \"{name}\"...",
+  "@revokingAccess": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "deviceRevoked": "{name} has been revoked.",
+  "@deviceRevoked": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "noAdminToken": "No admin token found. Please set up this phone first.",
+  "noDeviceTokenLoad": "No device token found. Please complete setup first.",
+  "failedToLoadDevices": "Failed to load devices.",
+  "addDeviceSubtitle": "Give the phone a name to create its access token.",
+  "deviceNameLabel": "Device name",
+  "deviceNameHint": "e.g. Brother's Phone",
+  "registeringOnDarna": "Registering on Darna...",
+  "generateTokenAndAdd": "Generate Token & Add Device",
+  "failedToRegisterDevice": "Failed to register device on Darna.",
+  "deviceAddedTitle": "Device Added!",
+  "tokenReadyFor": "Token for \"{name}\" is ready.",
+  "@tokenReadyFor": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "shareTokenInstructions": "Share this token with the device holder. They will enter it into the Darna app on their phone to pair with the door.",
+  "deviceTokenHeader": "DEVICE TOKEN (64-CHAR)",
+  "shareTokenMessage": "Darna access token for \"{deviceName}\":\n\n{token}\n\nEnter this token in the Darna app on your phone to connect to the door.",
+  "@shareTokenMessage": {
+    "placeholders": {
+      "deviceName": { "type": "String" },
+      "token": { "type": "String" }
+    }
+  },
+  "shareTokenSubject": "Darna Door Token - {deviceName}",
+  "@shareTokenSubject": {
+    "placeholders": {
+      "deviceName": { "type": "String" }
+    }
+  },
+
+  "doorOpenedSuccess": "Door opened successfully",
+  "doorControllerError": "Door controller returned an error ({statusCode}).",
+  "@doorControllerError": {
+    "placeholders": {
+      "statusCode": { "type": "int" }
+    }
+  },
+  "couldNotConnectHomeWifi": "Couldn't connect to your home device. Make sure you're on your home Wi-Fi.",
+  "couldNotConnectHome": "Couldn't connect to your home device.",
+  "couldNotConnectDarnaWifi": "Couldn't connect to Darna. Make sure you're on your home Wi-Fi.",
+  "connectionErrorRetry": "Connection error. Please try again.",
+  "connectionTimedOutRetry": "Connection timed out. Please try again.",
+  "connectionTimedOutCheck": "Connection timed out. Check connection to Darna.",
+  "somethingWentWrongRetry": "Something went wrong. Please try again.",
+  "somethingWentWrong": "Something went wrong.",
+  "deviceRegisteredSuccess": "Device registered successfully",
+  "registrationRejected": "Registration rejected by the door controller ({statusCode}).",
+  "@registrationRejected": {
+    "placeholders": {
+      "statusCode": { "type": "int" }
+    }
+  },
+  "somethingWentWrongRegistering": "Something went wrong while registering device.",
+  "deviceRevokedSuccess": "Device revoked successfully",
+  "revocationRejected": "Revocation rejected by the door controller ({statusCode}).",
+  "@revocationRejected": {
+    "placeholders": {
+      "statusCode": { "type": "int" }
+    }
+  },
+  "somethingWentWrongRevoking": "Something went wrong while revoking device.",
+  "authorizedDeviceFallback": "Authorized Device",
+  "tokenVerified": "Token verified",
+  "invalidOrUnauthorizedToken": "Invalid or unauthorized device token.",
+  "somethingWentWrongVerifying": "Something went wrong verifying token.",
+  "setupComplete": "Setup complete.",
+  "setupRejected": "Setup rejected by the door controller."
+}

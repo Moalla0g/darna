@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:darna/core/l10n.dart';
 import 'package:darna/main.dart';
 import 'package:darna/features/devices/device_screen.dart';
 import 'package:darna/services/session_auth_service.dart';
@@ -16,6 +17,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _isDarkMode = false;
+  AppLocale _selectedLocale = localeNotifier.value;
   bool _isLoading = true;
 
   @override
@@ -27,8 +29,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _loadSettings() async {
     final prefs = await (widget.prefsFuture ?? sharedPrefs);
     if (!mounted) return;
+    final storedLocale = prefs.getString('appLocale');
     setState(() {
       _isDarkMode = prefs.getBool('isDarkMode') ?? false;
+      _selectedLocale = storedLocale != null
+          ? AppLocale.fromCode(storedLocale)
+          : localeNotifier.value;
       _isLoading = false;
     });
   }
@@ -41,20 +47,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
     themeNotifier.value = value ? ThemeMode.dark : ThemeMode.light;
   }
 
+  Future<void> _changeLanguage(AppLocale? locale) async {
+    if (locale == null || locale == _selectedLocale) return;
+    final prefs = await (widget.prefsFuture ?? sharedPrefs);
+    await prefs.setString('appLocale', locale.code);
+    if (!mounted) return;
+    setState(() => _selectedLocale = locale);
+    localeNotifier.value = locale;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
+    final l10n = L10n.of(context);
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(l10n.settings)),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.all(24),
               children: [
                 Text(
-                  'General',
+                  l10n.general,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: colorScheme.primary,
                     fontWeight: FontWeight.bold,
@@ -87,14 +104,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             : Icons.light_mode_rounded,
                         color: colorScheme.primary,
                       ),
-                      title: const Text(
-                        'Dark Mode',
-                        style: TextStyle(
+                      title: Text(
+                        l10n.darkMode,
+                        style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
                       ),
-                      subtitle: const Text('Toggle application theme'),
+                      subtitle: Text(l10n.darkModeSubtitle),
                       trailing: Switch(
                         value: _isDarkMode,
                         onChanged: _toggleDarkMode,
@@ -102,9 +119,65 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surface,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: colorScheme.primary.withValues(alpha: 0.05),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        Icons.language_rounded,
+                        color: colorScheme.primary,
+                      ),
+                      title: Text(
+                        l10n.language,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      subtitle: Text(l10n.languageSubtitle),
+                      trailing: DropdownButtonHideUnderline(
+                        child: DropdownButton<AppLocale>(
+                          value: _selectedLocale,
+                          borderRadius: BorderRadius.circular(16),
+                          items: AppLocale.values
+                              .map(
+                                (locale) => DropdownMenuItem<AppLocale>(
+                                  value: locale,
+                                  child: Text(
+                                    locale.nativeName,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: _changeLanguage,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 32),
                 Text(
-                  'Security',
+                  l10n.security,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: colorScheme.primary,
                     fontWeight: FontWeight.bold,
@@ -145,7 +218,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 : colorScheme.onSurfaceVariant,
                           ),
                           title: Text(
-                            isUnlocked ? 'Lock Session' : 'Session Locked',
+                            isUnlocked
+                                ? l10n.lockSession
+                                : l10n.sessionLocked,
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
@@ -153,8 +228,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           subtitle: Text(
                             isUnlocked
-                                ? 'Require PIN on next door unlock'
-                                : 'PIN will be required on next unlock',
+                                ? l10n.lockSessionSubtitle
+                                : l10n.sessionLockedSubtitle,
                           ),
                           trailing: isUnlocked
                               ? const Icon(Icons.chevron_right)
@@ -164,9 +239,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   sessionAuth.resetSession();
                                   setState(() {});
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                       content: Text(
-                                        'Session locked. PIN required on next unlock.',
+                                        l10n.sessionLockedSnack,
                                       ),
                                       behavior: SnackBarBehavior.floating,
                                     ),
@@ -180,7 +255,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 32),
                 Text(
-                  'Device Management',
+                  l10n.deviceManagement,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: colorScheme.primary,
                     fontWeight: FontWeight.bold,
@@ -208,14 +283,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.device_hub, color: colorScheme.primary),
-                      title: const Text(
-                        'Authorized Devices',
-                        style: TextStyle(
+                      title: Text(
+                        l10n.authorizedDevices,
+                        style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
                       ),
-                      subtitle: const Text('Register, name, and revoke phones'),
+                      subtitle: Text(l10n.authorizedDevicesSubtitle),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () {
                         Navigator.of(context).push(
@@ -245,7 +320,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         runSpacing: 8,
                         children: [
                           Text(
-                            'Darna by Moalla0',
+                            l10n.footerCredit,
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w800,
                               color: colorScheme.onSurface,
@@ -268,8 +343,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 );
                                 if (!context.mounted) return;
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('GitHub link copied: $repoUrl'),
+                                  SnackBar(
+                                    content: Text(
+                                      l10n.githubLinkCopied(repoUrl),
+                                    ),
                                     behavior: SnackBarBehavior.floating,
                                   ),
                                 );
@@ -283,7 +360,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      'GitHub',
+                                      l10n.github,
                                       style: theme.textTheme.labelSmall?.copyWith(
                                         fontWeight: FontWeight.bold,
                                         color: colorScheme.onSurface,

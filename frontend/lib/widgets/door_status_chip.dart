@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:darna/core/l10n.dart';
 
 enum DoorStatus { ready, opening, opened, error }
 
@@ -14,30 +15,31 @@ class DoorStatusChip extends StatelessWidget {
     late IconData icon;
     late String label;
 
+    final l10n = L10n.of(context);
     switch (status) {
       case DoorStatus.ready:
         backgroundColor = Colors.blue.withValues(alpha: 0.1);
         foregroundColor = Colors.blue.shade700;
         icon = Icons.info_outline_rounded;
-        label = 'System Ready';
+        label = l10n.statusReady;
         break;
       case DoorStatus.opening:
         backgroundColor = Colors.orange.withValues(alpha: 0.1);
         foregroundColor = Colors.orange.shade800;
         icon = Icons.hourglass_top_rounded;
-        label = 'Opening Door...';
+        label = l10n.statusOpening;
         break;
       case DoorStatus.opened:
         backgroundColor = Colors.green.withValues(alpha: 0.1);
         foregroundColor = Colors.green.shade700;
         icon = Icons.check_circle_outline_rounded;
-        label = 'Door Opened';
+        label = l10n.statusOpened;
         break;
       case DoorStatus.error:
         backgroundColor = Colors.red.withValues(alpha: 0.1);
         foregroundColor = Colors.red.shade700;
         icon = Icons.error_outline_rounded;
-        label = 'Failed to Open';
+        label = l10n.statusError;
         break;
     }
 

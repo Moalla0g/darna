@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:darna/core/l10n.dart';
 
 class PrimaryActionButton extends StatelessWidget {
   final bool isLoading;
@@ -44,15 +45,15 @@ class PrimaryActionButton extends StatelessWidget {
                     color: colorScheme.onPrimary,
                   ),
                 )
-              : const Row(
-                  key: ValueKey('ready'),
+              : Row(
+                  key: const ValueKey('ready'),
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.lock_open_rounded, size: 28),
-                    SizedBox(width: 12),
+                    const Icon(Icons.lock_open_rounded, size: 28),
+                    const SizedBox(width: 12),
                     Text(
-                      'Open Door',
-                      style: TextStyle(
+                      L10n.of(context).openDoor,
+                      style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,

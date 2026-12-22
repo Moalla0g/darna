@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:darna/core/l10n.dart';
 import 'package:darna/services/esp32_service.dart';
 import 'package:darna/services/token_storage.dart';
 import 'package:darna/features/home/home_screen.dart';
@@ -32,9 +33,9 @@ class _SetupScreenState extends State<SetupScreen> {
     if (!saved && mounted) {
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Could not save the device token securely. Please try again.',
+            L10n.of(context).saveTokenError,
           ),
           backgroundColor: Colors.red,
           behavior: SnackBarBehavior.floating,
@@ -88,11 +89,11 @@ class _SetupScreenState extends State<SetupScreen> {
       SnackBar(
         content: Text(
           message.isNotEmpty &&
-                  message != 'Setup rejected by the door controller.'
+                  message != L10n.of(context).setupRejected
               ? message
               : verifyMsg.isNotEmpty
               ? verifyMsg
-              : 'Invalid token or unable to connect to Darna.',
+              : L10n.of(context).invalidTokenOrConnection,
         ),
         backgroundColor: Colors.red,
         behavior: SnackBarBehavior.floating,
@@ -106,7 +107,7 @@ class _SetupScreenState extends State<SetupScreen> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Initial Setup')),
+      appBar: AppBar(title: Text(L10n.of(context).initialSetup)),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
@@ -115,7 +116,7 @@ class _SetupScreenState extends State<SetupScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Darna Setup',
+                L10n.of(context).darnaSetup,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
@@ -124,8 +125,7 @@ class _SetupScreenState extends State<SetupScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Enter the setup token shown on the ESP32 Serial Monitor '
-                'and give this phone a name.',
+                L10n.of(context).setupInstructions,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: Colors.grey.shade600,
@@ -134,18 +134,18 @@ class _SetupScreenState extends State<SetupScreen> {
               const SizedBox(height: 32),
               TextField(
                 controller: _setupTokenController,
-                decoration: const InputDecoration(
-                  labelText: 'Setup token',
-                  border: OutlineInputBorder(),
-                  hintText: 'Paste the 64-character token from Serial',
+                decoration: InputDecoration(
+                  labelText: L10n.of(context).setupTokenLabel,
+                  border: const OutlineInputBorder(),
+                  hintText: L10n.of(context).setupTokenHint,
                 ),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: _deviceNameController,
-                decoration: const InputDecoration(
-                  labelText: 'Device name (e.g. Moalla0\'s Phone)',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: L10n.of(context).deviceNameSetupLabel,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 24),
@@ -157,11 +157,11 @@ class _SetupScreenState extends State<SetupScreen> {
                         width: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Register this device'),
+                    : Text(L10n.of(context).registerDevice),
               ),
               const SizedBox(height: 16),
               Text(
-                'This is one-time setup. After this, use the app normally.',
+                L10n.of(context).setupFooterNote,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: Colors.grey.shade500,
                 ),

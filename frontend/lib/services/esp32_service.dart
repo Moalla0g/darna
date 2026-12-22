@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:darna/core/constants.dart';
+import 'package:darna/core/l10n.dart';
 
 class Esp32Service {
   final http.Client _client = http.Client();
@@ -23,7 +24,7 @@ class Esp32Service {
           )
           .timeout(const Duration(seconds: 12));
       if (response.statusCode == 200) {
-        return (true, 'Door opened successfully');
+        return (true, L10n.current.doorOpenedSuccess);
       }
       try {
         final data = jsonDecode(response.body);
@@ -33,19 +34,19 @@ class Esp32Service {
       } catch (_) {}
       return (
         false,
-        'Door controller returned an error (${response.statusCode}).',
+        L10n.current.doorControllerError(response.statusCode),
       );
     } on SocketException {
       return (
         false,
-        "Couldn't connect to your home device. Make sure you're on your home Wi-Fi.",
+        L10n.current.couldNotConnectHomeWifi,
       );
     } on http.ClientException {
-      return (false, 'Connection error. Please try again.');
+      return (false, L10n.current.connectionErrorRetry);
     } on TimeoutException {
-      return (false, 'Connection timed out. Please try again.');
+      return (false, L10n.current.connectionTimedOutRetry);
     } catch (_) {
-      return (false, 'Something went wrong. Please try again.');
+      return (false, L10n.current.somethingWentWrongRetry);
     }
   }
 
@@ -74,21 +75,21 @@ class Esp32Service {
           return (false, <Map<String, dynamic>>[], data['message'] as String);
         }
       } catch (_) {}
-      return (false, <Map<String, dynamic>>[], 'Failed to load devices.');
+      return (false, <Map<String, dynamic>>[], L10n.current.failedToLoadDevices);
     } on SocketException {
       return (
         false,
         <Map<String, dynamic>>[],
-        "Couldn't connect to your home device.",
+        L10n.current.couldNotConnectHome,
       );
     } on TimeoutException {
       return (
         false,
         <Map<String, dynamic>>[],
-        'Connection timed out. Check connection to Darna.',
+        L10n.current.connectionTimedOutCheck,
       );
     } catch (_) {
-      return (false, <Map<String, dynamic>>[], 'Something went wrong.');
+      return (false, <Map<String, dynamic>>[], L10n.current.somethingWentWrong);
     }
   }
 
@@ -112,7 +113,7 @@ class Esp32Service {
           )
           .timeout(const Duration(seconds: 12));
       if (response.statusCode == 200) {
-        return (true, 'Device registered successfully');
+        return (true, L10n.current.deviceRegisteredSuccess);
       }
       try {
         final data = jsonDecode(response.body);
@@ -122,17 +123,17 @@ class Esp32Service {
       } catch (_) {}
       return (
         false,
-        'Registration rejected by the door controller (${response.statusCode}).',
+        L10n.current.registrationRejected(response.statusCode),
       );
     } on SocketException {
       return (
         false,
-        "Couldn't connect to Darna. Make sure you're on your home Wi-Fi.",
+        L10n.current.couldNotConnectDarnaWifi,
       );
     } on TimeoutException {
-      return (false, 'Connection timed out. Check connection to Darna.');
+      return (false, L10n.current.connectionTimedOutCheck);
     } catch (_) {
-      return (false, 'Something went wrong while registering device.');
+      return (false, L10n.current.somethingWentWrongRegistering);
     }
   }
 
@@ -163,7 +164,7 @@ class Esp32Service {
           )
           .timeout(const Duration(seconds: 12));
       if (response.statusCode == 200) {
-        return (true, 'Device revoked successfully');
+        return (true, L10n.current.deviceRevokedSuccess);
       }
       try {
         final data = jsonDecode(response.body);
@@ -173,17 +174,17 @@ class Esp32Service {
       } catch (_) {}
       return (
         false,
-        'Revocation rejected by the door controller (${response.statusCode}).',
+        L10n.current.revocationRejected(response.statusCode),
       );
     } on SocketException {
       return (
         false,
-        "Couldn't connect to Darna. Make sure you're on your home Wi-Fi.",
+        L10n.current.couldNotConnectDarnaWifi,
       );
     } on TimeoutException {
-      return (false, 'Connection timed out. Check connection to Darna.');
+      return (false, L10n.current.connectionTimedOutCheck);
     } catch (_) {
-      return (false, 'Something went wrong while revoking device.');
+      return (false, L10n.current.somethingWentWrongRevoking);
     }
   }
 
@@ -199,9 +200,10 @@ class Esp32Service {
           .timeout(const Duration(seconds: 12));
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
-        final deviceName = data['deviceName'] as String? ?? 'Authorized Device';
+        final deviceName =
+            data['deviceName'] as String? ?? L10n.current.authorizedDeviceFallback;
         final isAdmin = data['isAdmin'] as bool? ?? false;
-        return (true, deviceName, isAdmin, 'Token verified');
+        return (true, deviceName, isAdmin, L10n.current.tokenVerified);
       }
       try {
         final data = jsonDecode(response.body);
@@ -209,23 +211,23 @@ class Esp32Service {
           return (false, '', false, data['message'] as String);
         }
       } catch (_) {}
-      return (false, '', false, 'Invalid or unauthorized device token.');
+      return (false, '', false, L10n.current.invalidOrUnauthorizedToken);
     } on SocketException {
       return (
         false,
         '',
         false,
-        "Couldn't connect to Darna. Make sure you're on your home Wi-Fi.",
+        L10n.current.couldNotConnectDarnaWifi,
       );
     } on TimeoutException {
       return (
         false,
         '',
         false,
-        'Connection timed out. Check connection to Darna.',
+        L10n.current.connectionTimedOutCheck,
       );
     } catch (_) {
-      return (false, '', false, 'Something went wrong verifying token.');
+      return (false, '', false, L10n.current.somethingWentWrongVerifying);
     }
   }
 
@@ -250,15 +252,15 @@ class Esp32Service {
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final deviceToken = data['deviceToken'] as String? ?? '';
-        return (true, deviceToken, 'Setup complete.');
+        return (true, deviceToken, L10n.current.setupComplete);
       }
-      return (false, '', 'Setup rejected by the door controller.');
+      return (false, '', L10n.current.setupRejected);
     } on SocketException {
-      return (false, '', "Couldn't connect to your home device.");
+      return (false, '', L10n.current.couldNotConnectHome);
     } on TimeoutException {
-      return (false, '', 'Connection timed out. Check connection to Darna.');
+      return (false, '', L10n.current.connectionTimedOutCheck);
     } catch (_) {
-      return (false, '', 'Something went wrong.');
+      return (false, '', L10n.current.somethingWentWrong);
     }
   }
 }

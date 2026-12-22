@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:darna/core/l10n.dart';
 import 'package:darna/services/esp32_service.dart';
 import 'package:darna/services/token_storage.dart';
 
@@ -33,7 +34,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = 'No device token found. Please complete setup first.';
+        _errorMessage = L10n.of(context).noDeviceTokenLoad;
       });
       return;
     }
@@ -46,7 +47,9 @@ class _DeviceScreenState extends State<DeviceScreen> {
       _devices = ok ? devices : [];
       _errorMessage = ok
           ? null
-          : (message.isNotEmpty ? message : 'Failed to load devices.');
+          : (message.isNotEmpty
+              ? message
+              : L10n.of(context).failedToLoadDevices);
       _isLoading = false;
     });
   }
@@ -68,20 +71,17 @@ class _DeviceScreenState extends State<DeviceScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Revoke Device Access?'),
-        content: Text(
-          'Are you sure you want to revoke access for "$name"?\n\n'
-          'This device will immediately lose access to open the door with Darna.',
-        ),
+        title: Text(L10n.of(ctx).revokeDialogTitle),
+        content: Text(L10n.of(ctx).revokeDialogBody(name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(L10n.of(ctx).cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Revoke'),
+            child: Text(L10n.of(ctx).revoke),
           ),
         ],
       ),
@@ -93,9 +93,9 @@ class _DeviceScreenState extends State<DeviceScreen> {
     if (adminToken == null || adminToken.isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'No admin token found. Please set up this phone first.',
+            L10n.of(context).noAdminToken,
           ),
           backgroundColor: Colors.orange,
           behavior: SnackBarBehavior.floating,
@@ -107,7 +107,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Revoking access for "$name"...'),
+        content: Text(L10n.of(context).revokingAccess(name)),
         duration: const Duration(seconds: 1),
         behavior: SnackBarBehavior.floating,
       ),
@@ -122,7 +122,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(ok ? '$name has been revoked.' : message),
+        content: Text(ok ? L10n.of(context).deviceRevoked(name) : message),
         backgroundColor: ok ? Colors.green : Colors.red,
         behavior: SnackBarBehavior.floating,
       ),
@@ -157,13 +157,15 @@ class _DeviceScreenState extends State<DeviceScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
+    final l10n = L10n.of(context);
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Authorized Devices'),
+        title: Text(l10n.authorizedDevices),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Refresh list',
+            tooltip: l10n.refreshList,
             onPressed: _load,
           ),
         ],
@@ -171,7 +173,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAddDeviceModal,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add device'),
+        label: Text(l10n.addDevice),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -213,14 +215,14 @@ class _DeviceScreenState extends State<DeviceScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Authorize a New Phone',
+                                  l10n.authorizeNewPhone,
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Generate a secure pairing token for a family member.',
+                                  l10n.authorizeNewPhoneSubtitle,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                   ),
@@ -231,7 +233,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
                           const SizedBox(width: 8),
                           FilledButton(
                             onPressed: _openAddDeviceModal,
-                            child: const Text('Add'),
+                            child: Text(l10n.add),
                           ),
                         ],
                       ),
@@ -261,7 +263,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
                           ),
                           TextButton(
                             onPressed: _load,
-                            child: const Text('Retry'),
+                            child: Text(l10n.retry),
                           ),
                         ],
                       ),
@@ -271,13 +273,13 @@ class _DeviceScreenState extends State<DeviceScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Registered Devices',
+                        l10n.registeredDevices,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
-                        '${_devices.length} device${_devices.length == 1 ? '' : 's'}',
+                        l10n.deviceCount(_devices.length),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -307,14 +309,14 @@ class _DeviceScreenState extends State<DeviceScreen> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            'No authorized devices found',
+                            l10n.noDevicesFound,
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Tap "Add device" above to grant access to another phone.',
+                            l10n.noDevicesHint,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
@@ -326,7 +328,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
                   else
                     ..._devices.map((device) {
                       final name =
-                          device['name']?.toString() ?? 'Unnamed Device';
+                          device['name']?.toString() ?? l10n.unnamedDevice;
                       final active = device['active'] == true;
                       final isAdmin = device['isAdmin'] == true;
 
@@ -394,7 +396,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
                                                   BorderRadius.circular(10),
                                             ),
                                             child: Text(
-                                              'Admin',
+                                              l10n.adminBadge,
                                               style: TextStyle(
                                                 color: Colors.amber.shade900,
                                                 fontWeight: FontWeight.w600,
@@ -420,8 +422,8 @@ class _DeviceScreenState extends State<DeviceScreen> {
                                         const SizedBox(width: 4),
                                         Text(
                                           active
-                                              ? 'Authorized to open door'
-                                              : 'Revoked',
+                                              ? l10n.authorizedToOpenDoor
+                                              : l10n.revoked,
                                           style: TextStyle(
                                             color: active
                                                 ? Colors.green.shade700
@@ -436,8 +438,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
                               ),
                               if (isAdmin)
                                 Tooltip(
-                                  message:
-                                      'Primary admin device cannot be removed',
+                                  message: l10n.adminCannotBeRemoved,
                                   child: Icon(
                                     Icons.lock_outline_rounded,
                                     color: Colors.grey.shade400,
@@ -592,7 +593,7 @@ class _AddDeviceSheetState extends State<_AddDeviceSheet> {
         _isRegistering = false;
         _error = message.isNotEmpty
             ? message
-            : 'Failed to register device on Darna.';
+            : L10n.of(context).failedToRegisterDevice;
       });
     }
   }
@@ -601,22 +602,20 @@ class _AddDeviceSheetState extends State<_AddDeviceSheet> {
     await Clipboard.setData(ClipboardData(text: token));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Token copied'),
+      SnackBar(
+        content: Text(L10n.of(context).tokenCopied),
         behavior: SnackBarBehavior.floating,
-        duration: Duration(seconds: 2),
+        duration: const Duration(seconds: 2),
       ),
     );
   }
 
   void _shareToken(String token, String deviceName) {
+    final l10n = L10n.of(context);
     SharePlus.instance.share(
       ShareParams(
-        text:
-            'Darna access token for "$deviceName":\n\n'
-            '$token\n\n'
-            'Enter this token in the Darna app on your phone to connect to the door.',
-        subject: 'Darna Door Token - $deviceName',
+        text: l10n.shareTokenMessage(deviceName, token),
+        subject: l10n.shareTokenSubject(deviceName),
       ),
     );
   }
@@ -680,13 +679,13 @@ class _AddDeviceSheetState extends State<_AddDeviceSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Add Device',
+                          L10n.of(context).addDeviceTitle,
                           style: theme.textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         Text(
-                          'Give the phone a name to create its access token.',
+                          L10n.of(context).addDeviceSubtitle,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -704,8 +703,8 @@ class _AddDeviceSheetState extends State<_AddDeviceSheet> {
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _registerDevice(),
                 decoration: InputDecoration(
-                  labelText: 'Device name',
-                  hintText: "e.g. Brother's Phone",
+                  labelText: L10n.of(context).deviceNameLabel,
+                  hintText: L10n.of(context).deviceNameHint,
                   prefixIcon: const Icon(Icons.smartphone_rounded),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -769,8 +768,8 @@ class _AddDeviceSheetState extends State<_AddDeviceSheet> {
                     : const Icon(Icons.key_rounded),
                 label: Text(
                   _isRegistering
-                      ? 'Registering on Darna...'
-                      : 'Generate Token & Add Device',
+                      ? L10n.of(context).registeringOnDarna
+                      : L10n.of(context).generateTokenAndAdd,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -799,14 +798,16 @@ class _AddDeviceSheetState extends State<_AddDeviceSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Device Added!',
+                          L10n.of(context).deviceAddedTitle,
                           style: theme.textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: Colors.green.shade800,
                           ),
                         ),
                         Text(
-                          'Token for "${_registeredDeviceName ?? 'Device'}" is ready.',
+                          L10n.of(context).tokenReadyFor(
+                            _registeredDeviceName ?? 'Device',
+                          ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -819,7 +820,7 @@ class _AddDeviceSheetState extends State<_AddDeviceSheet> {
               const SizedBox(height: 18),
 
               Text(
-                'Share this token with the device holder. They will enter it into the Darna app on their phone to pair with the door.',
+                L10n.of(context).shareTokenInstructions,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                   height: 1.4,
@@ -845,7 +846,7 @@ class _AddDeviceSheetState extends State<_AddDeviceSheet> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'DEVICE TOKEN (64-CHAR)',
+                          L10n.of(context).deviceTokenHeader,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -870,7 +871,7 @@ class _AddDeviceSheetState extends State<_AddDeviceSheet> {
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  'Quick Copy',
+                                  L10n.of(context).quickCopy,
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -912,7 +913,7 @@ class _AddDeviceSheetState extends State<_AddDeviceSheet> {
                     child: OutlinedButton.icon(
                       onPressed: () => _copyToken(_registeredToken!),
                       icon: const Icon(Icons.copy_rounded, size: 18),
-                      label: const Text('Copy'),
+                      label: Text(L10n.of(context).copy),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
@@ -929,7 +930,7 @@ class _AddDeviceSheetState extends State<_AddDeviceSheet> {
                         _registeredDeviceName ?? 'Device',
                       ),
                       icon: const Icon(Icons.share_rounded, size: 18),
-                      label: const Text('Share'),
+                      label: Text(L10n.of(context).share),
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
@@ -952,9 +953,9 @@ class _AddDeviceSheetState extends State<_AddDeviceSheet> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
-                  'Done',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                child: Text(
+                  L10n.of(context).done,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
             ],

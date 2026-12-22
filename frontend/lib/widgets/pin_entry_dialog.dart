@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:darna/core/l10n.dart';
 import 'package:darna/services/session_auth_service.dart';
 
 /// Clean and modern PIN entry dialog matching Darna's Material 3 theme.
@@ -57,7 +58,7 @@ class _PinEntryDialogState extends State<PinEntryDialog>
 
   void _startLockoutTimer() {
     _lockoutTimer?.cancel();
-    _errorMessage = 'Too many attempts. Try again in ${_lockoutSeconds()}s.';
+    _errorMessage = L10n.of(context).pinTooManyAttempts(_lockoutSeconds());
     _lockoutTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
         timer.cancel();
@@ -71,8 +72,7 @@ class _PinEntryDialogState extends State<PinEntryDialog>
         });
       } else {
         setState(() {
-          _errorMessage =
-              'Too many attempts. Try again in ${_lockoutSeconds()}s.';
+          _errorMessage = L10n.of(context).pinTooManyAttempts(_lockoutSeconds());
         });
       }
     });
@@ -114,7 +114,7 @@ class _PinEntryDialogState extends State<PinEntryDialog>
       setState(() {
         _isSubmitting = false;
         _isError = true;
-        _errorMessage = 'PIN configuration error. Unlocking disabled.';
+        _errorMessage = L10n.of(context).pinConfigErrorDisabled;
       });
       _shakeController.forward(from: 0.0);
       return;
@@ -133,14 +133,13 @@ class _PinEntryDialogState extends State<PinEntryDialog>
 
       setState(() {
         _isError = true;
+        final l10n = L10n.of(context);
         if (lockedOut) {
-          _errorMessage =
-              'Too many attempts. Try again in ${_lockoutSeconds()}s.';
+          _errorMessage = l10n.pinTooManyAttempts(_lockoutSeconds());
         } else if (remaining <= 2) {
-          _errorMessage =
-              'Incorrect PIN. $remaining ${remaining == 1 ? 'attempt' : 'attempts'} left.';
+          _errorMessage = l10n.pinAttemptsLeft(remaining);
         } else {
-          _errorMessage = 'Incorrect PIN. Please try again.';
+          _errorMessage = l10n.pinIncorrect;
         }
       });
 
@@ -293,7 +292,7 @@ class _PinEntryDialogState extends State<PinEntryDialog>
 
                 // Title
                 Text(
-                  'Enter your PIN',
+                  L10n.of(context).enterPinTitle,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.3,
@@ -303,7 +302,7 @@ class _PinEntryDialogState extends State<PinEntryDialog>
                 const SizedBox(height: 4),
 
                 Text(
-                  'Enter your 4-digit PIN to unlock Darna',
+                  L10n.of(context).enterPinSubtitle,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),

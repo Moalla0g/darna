@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:darna/core/constants.dart';
+import 'package:darna/core/l10n.dart';
 import 'package:darna/services/esp32_service.dart';
 import 'package:darna/services/token_storage.dart';
 import 'package:darna/services/session_auth_service.dart';
@@ -46,9 +47,9 @@ class _HomeScreenState extends State<HomeScreen> {
     if (token == null || token.isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'No device token registered. Register this phone first.',
+            L10n.of(context).noDeviceToken,
           ),
           backgroundColor: Colors.orange,
           behavior: SnackBarBehavior.floating,
@@ -62,9 +63,9 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!sessionAuth.isPinConfigured) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'PIN configuration error: DOOR_PIN is missing or invalid in .env.',
+              L10n.of(context).pinConfigErrorEnv,
             ),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
@@ -168,10 +169,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Scaffold(
+    return ValueListenableBuilder<AppLocale>(
+      valueListenable: localeNotifier,
+      builder: (_, _, _) => Scaffold(
       appBar: AppBar(
         title: Text(
-          'Darna',
+          L10n.of(context).appName,
           style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.bold,
             letterSpacing: 0.5,
@@ -227,7 +230,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         const SizedBox(height: 32),
                         Text(
-                          'Front Door',
+                          L10n.of(context).frontDoor,
                           style: theme.textTheme.headlineMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: colorScheme.onSurface,
@@ -235,7 +238,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Tap the button below to unlock',
+                          L10n.of(context).tapToUnlock,
                           style: theme.textTheme.bodyLarge?.copyWith(
                             color: Colors.grey.shade600,
                           ),
@@ -255,8 +258,8 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 16),
               Text(
                 _deviceToken == null || _deviceToken!.isEmpty
-                    ? 'Not registered'
-                    : 'Token-authenticated',
+                    ? L10n.of(context).notRegistered
+                    : L10n.of(context).tokenAuthenticated,
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: _deviceToken == null || _deviceToken!.isEmpty
                       ? Colors.orange
@@ -268,6 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
