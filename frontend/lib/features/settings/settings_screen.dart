@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:darna/core/l10n.dart';
 import 'package:darna/main.dart';
 import 'package:darna/features/devices/device_screen.dart';
@@ -338,18 +339,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               onTap: () async {
                                 const repoUrl =
                                     'https://github.com/Moalla0g/darna';
-                                await Clipboard.setData(
-                                  const ClipboardData(text: repoUrl),
-                                );
-                                if (!context.mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      l10n.githubLinkCopied(repoUrl),
+                                final uri = Uri.parse(repoUrl);
+                                var launched = false;
+                                try {
+                                  launched = await launchUrl(
+                                    uri,
+                                    mode: LaunchMode.externalApplication,
+                                  );
+                                } catch (_) {
+                                  launched = false;
+                                }
+                                if (!launched) {
+                                  await Clipboard.setData(
+                                    const ClipboardData(text: repoUrl),
+                                  );
+                                  if (!context.mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        l10n.githubLinkCopied(repoUrl),
+                                      ),
+                                      behavior: SnackBarBehavior.floating,
                                     ),
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
+                                  );
+                                }
                               },
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
