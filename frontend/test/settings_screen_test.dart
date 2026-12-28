@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:darna/core/l10n.dart';
@@ -13,12 +14,22 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({'isDarkMode': false});
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('darna/app_info'),
+      (call) async => call.method == 'getVersion' ? '1.0.0' : null,
+    );
     localeNotifier.value = AppLocale.en;
     sessionAuth = SessionAuthService();
     sessionAuth.resetSession();
   });
 
   tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('darna/app_info'),
+      null,
+    );
     localeNotifier.value = AppLocale.en;
   });
 
@@ -112,5 +123,25 @@ void main() {
     expect(localeNotifier.value.isRtl, isTrue);
     expect(find.text('الإعدادات'), findsOneWidget);
     expect(find.text('اللغة'), findsOneWidget);
+  });
+
+  testWidgets('displays dynamic version from platform channel',
+      (WidgetTester tester) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('darna/app_info'),
+      (call) async => call.method == 'getVersion' ? '2.4.1' : null,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: SettingsScreen(prefsFuture: SharedPreferences.getInstance()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('v2.4.1'), 200);
+    expect(find.text('v2.4.1'), findsOneWidget);
   });
 }

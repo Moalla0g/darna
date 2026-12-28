@@ -5,12 +5,14 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:darna/core/l10n.dart';
 import 'package:darna/main.dart';
 import 'package:darna/features/devices/device_screen.dart';
+import 'package:darna/services/app_info_service.dart';
 import 'package:darna/services/session_auth_service.dart';
 
 class SettingsScreen extends StatefulWidget {
   final Future<SharedPreferences>? prefsFuture;
+  final Future<String?>? versionFuture;
 
-  const SettingsScreen({super.key, this.prefsFuture});
+  const SettingsScreen({super.key, this.prefsFuture, this.versionFuture});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -19,6 +21,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _isDarkMode = false;
   AppLocale _selectedLocale = localeNotifier.value;
+  String? _appVersion;
   bool _isLoading = true;
 
   @override
@@ -29,6 +32,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _loadSettings() async {
     final prefs = await (widget.prefsFuture ?? sharedPrefs);
+    final version = await (widget.versionFuture ?? AppInfoService.getVersion());
     if (!mounted) return;
     final storedLocale = prefs.getString('appLocale');
     setState(() {
@@ -36,6 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _selectedLocale = storedLocale != null
           ? AppLocale.fromCode(storedLocale)
           : localeNotifier.value;
+      _appVersion = version;
       _isLoading = false;
     });
   }
@@ -392,16 +397,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
-                      Text(
-                        'v1.0.0',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurface.withValues(alpha: 0.45),
-                          fontSize: 11,
-                          letterSpacing: 1.2,
+                      if (_appVersion != null && _appVersion!.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          'v$_appVersion',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurface.withValues(alpha: 0.45),
+                            fontSize: 11,
+                            letterSpacing: 1.2,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
